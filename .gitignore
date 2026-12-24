@@ -1,0 +1,31 @@
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs e Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# PlatformIO / Arduino / C++
+.pio/
+build/
+*.o
+*.elf
+*.hex
+*.bin
+
+# KiCad / EDA (arquivos temporários e backups)
+*-backups/
+*.bak
+*.bck
+*.lck
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+
+# Temporários gerais
+*.tmp
+*.log
