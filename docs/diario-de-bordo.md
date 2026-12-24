@@ -27,3 +27,12 @@ Registro cronológico das atividades, decisões técnicas e avanços do projeto 
   - **Mecânica:** chassi impresso em 3D (modelo proprietário), rodas 3D (Bambu Lab) e pneus artesanais em EVA (~`3 mm`).
   - **Sensores:** QTR-8 Digital genérico (8 canais).
 - Definido o plano de telemetria futura com **Bluetooth HC-05** para coleta de dados em pista e geração de gráficos comparativos (PD vs. Fuzzy Mamdani).
+
+## 2026-12-24 — Fechamento da Documentação Inicial do TCC
+- Atualizados os dados institucionais no `README.md`: IFPA — Campus Óbidos, curso de Tecnologia em Análise e Desenvolvimento de Sistemas, orientação do Prof. Me. João Lúcio de Souza Júnior (PPGEE/UFPA) e título provisório (*Análise do Desempenho de Técnicas de Controle Clássico e Inteligente em Robôs Seguidores de Linha*).
+- Registrado o critério de igualdade experimental: qualquer rotina auxiliar (ex.: recuperação de linha perdida, eventual ajuste adaptativo de velocidade) adicionada a um controlador será replicada no outro.
+- **Próximos passos (próxima semana em pista):**
+  - Padronizar a convenção de esquerda/direita no código (vista traseira).
+  - Avaliar ajuste de `velocidadeBase` para evitar saturação em `255` e testar ideia de velocidade adaptativa conforme a derivada.
+  - Definir pesos e métricas finais com base na fundamentação teórica / trabalhos relacionados.
+  - Adicionar fotos do carrinho e da placa em `midia/`.
