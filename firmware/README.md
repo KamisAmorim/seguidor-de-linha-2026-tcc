@@ -14,9 +14,11 @@ Toda a documentação abaixo adota a convenção padrão da robótica: **olhando
 
 ## Versões Disponíveis
 
-| Pasta / Arquivo | Controlador | Status | Observações |
+| Pasta / Arquivo | Controlador / Função | Status | Observações |
 | :--- | :--- | :--- | :--- |
 | [`pd_base/pid_com_kp_e_kd.ino`](pd_base/pid_com_kp_e_kd.ino) | Controlador PD (`Kp` + `Kd`) | ✅ Validado em bancada (sujeito a ajustes) | Versão inicial funcional; servirá de referência para ajustes finos e comparação com o controlador Fuzzy Mamdani. |
+| [`testes/teste_motores/teste_motores.ino`](testes/teste_motores/teste_motores.ino) | Diagnóstico de bancada (motores) | ✅ Pronto para uso | Testa Motor A e Motor B isoladamente (frente/trás) com PWM suave (`120`). |
+| [`testes/teste_sensores/teste_sensores.ino`](testes/teste_sensores/teste_sensores.ino) | Diagnóstico de bancada (sensores) | ✅ Pronto para uso | Exibe `S1..S8` e o `Erro` calculado no Monitor Serial (`115200 bps`) com motores desligados. |
 
 ---
 
