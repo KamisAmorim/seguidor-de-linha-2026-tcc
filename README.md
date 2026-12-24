@@ -8,11 +8,13 @@ Repositório dedicado à documentação técnica, desenvolvimento de hardware, f
 
 ## 📋 Sobre o Projeto
 
-- **Projeto:** Robô Seguidor de Linha (TCC 2026)
-- **Autor(a):** Kamilla Rebeka ([@KamisAmorim](https://github.com/KamisAmorim))
-- **Instituição / Curso:** *(a definir)*
-- **Orientador(a):** *(a definir)*
-- **Objetivo:** Desenvolver e comparar o desempenho de dois controladores em um robô seguidor de linha: **Controlador PD** (Proporcional-Derivativo) e **Controlador Fuzzy Mamdani** (baseado em erro e variação do erro).
+- **Título provisório (TCC):** *Análise do Desempenho de Técnicas de Controle Clássico e Inteligente em Robôs Seguidores de Linha*
+- **Autora:** Kamilla Rebeka ([@KamisAmorim](https://github.com/KamisAmorim))
+- **Instituição:** Instituto Federal do Pará (IFPA) — Campus Óbidos
+- **Curso:** Tecnologia em Análise e Desenvolvimento de Sistemas
+- **Orientador:** Prof. Me. João Lúcio de Souza Júnior (Mestre em Engenharia Elétrica — PPGEE/UFPA)
+- **Objetivo:** Desenvolver e comparar o desempenho de uma técnica de controle clássico (**Controlador PD — Proporcional-Derivativo**) e uma técnica de controle inteligente (**Controlador Fuzzy Mamdani**, baseado em erro e variação do erro) aplicadas a um robô seguidor de linha.
+- **Critério de igualdade experimental:** todas as rotinas auxiliares (como recuperação de linha perdida e eventuais ajustes de velocidade base) implementadas em um controlador serão replicadas de forma equivalente no outro, garantindo que a comparação avalie de maneira justa o desempenho de cada estratégia de controle.
 
 ---
 
