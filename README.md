@@ -43,12 +43,14 @@ seguidor-de-linha-2026-tcc/
 | Subsist. | Componente / Tecnologia | Detalhes / Observações |
 | :--- | :--- | :--- |
 | **Microcontrolador** | Arduino Nano | Comunicação Serial a `115200 bps` |
-| **Sensores de Linha** | Array QTR-8 Digital | 8 sensores digitais (`IR` ligado ao 5V) |
-| **Driver de Motores** | Ponte H TB6612FNG | 2 canais PWM (`STBY` ligado ao 5V) |
-| **Motores** | *A definir* | *Modelo, tensão e redução (RPM)* |
-| **Alimentação** | *A definir* | *Tipo de bateria e regulação* |
-| **Chassi / Mecânica** | *A definir* | *Material, peso e dimensões* |
-| **Algoritmos de Controle** | PD e Fuzzy Mamdani | Comparação de desempenho no TCC |
+| **Sensores de Linha** | Array QTR-8 Digital (genérico) | 8 canais em modo digital (`IR` ligado ao 5V) |
+| **Driver de Motores** | Ponte H TB6612FNG | 2 canais PWM (`STBY` ligado ao 5V), montada em placa própria |
+| **Motores** | 2× Micromotores DC N20 | Até `1000 RPM @ 12 V` (~`500 RPM @ 6 V`) |
+| **Rodas e Pneus** | Rodas 3D (Bambu Lab / N20) + EVA | Pneus artesanais em EVA grosso (~`3 mm`, a confirmar medição) |
+| **Alimentação** | 2× Células Li-ion 18650 em série (2S) | `7,4 V` nominal (`3,7 V` cada) / `8,4 V` carga cheia (`4,2 V` cada) |
+| **Chassi / Mecânica** | Chassi impresso em 3D | Peso e dimensões a medir *(modelo 3D não open-source)* |
+| **Telemetria *(planejada)*** | Módulo Bluetooth HC-05 | Envio de erro, derivada e correção em tempo real para gráficos do TCC |
+| **Algoritmos de Controle** | PD e Fuzzy Mamdani | Comparação de desempenho (tempo de volta + gráficos de resposta) |
 
 ---
 
