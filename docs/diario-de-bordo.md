@@ -36,3 +36,7 @@ Registro cronológico das atividades, decisões técnicas e avanços do projeto 
   - Avaliar ajuste de `velocidadeBase` para evitar saturação em `255` e testar ideia de velocidade adaptativa conforme a derivada.
   - Definir pesos e métricas finais com base na fundamentação teórica / trabalhos relacionados.
   - Adicionar fotos do carrinho e da placa em `midia/`.
+
+## 2026-12-24 — Adição de Fotos e Esquema Fritzing
+- Adicionadas fotos do protótipo montado em `midia/` (`robo-visao-geral.jpg`, `placa-frente.jpg`, `placa-verso-soldas.jpg`) e o esquema elétrico/layout em `hardware/esquema-fritzing.jpg`.
+- Atualizados `README.md`, `hardware/README.md` e `midia/README.md` com as imagens e detalhes da placa perfurada (`7 cm × 9 cm`, bornes KRE, capacitor e chave gangorra).
