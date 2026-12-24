@@ -2,6 +2,10 @@
 
 > 🚧 **Status:** Em desenvolvimento — documentação em atualização contínua.
 
+<p align="center">
+  <img src="midia/robo-visao-geral.jpg" alt="Robô Seguidor de Linha 2026 - Visão Geral" width="600">
+</p>
+
 Repositório dedicado à documentação técnica, desenvolvimento de hardware, firmware, testes e registro de evolução do robô **Seguidor de Linha** desenvolvido para o **TCC (2026)**.
 
 ---
