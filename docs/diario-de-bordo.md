@@ -19,3 +19,11 @@ Registro cronológico das atividades, decisões técnicas e avanços do projeto 
 - Confirmado (olhando o robô por trás): **Motor A = Esquerdo** (frente no positivo), **Motor B = Direito** (frente no positivo), **S8 na extrema esquerda (`+24`)** e **S1 na extrema direita (`-24`)**, com `HIGH (1)` na linha preta e `LOW (0)` no fundo branco.
 - Validado que a lei de controle do `pd_base` é 100% coerente fisicamente; apenas os comentários originais de direita/esquerda dos motores estavam espelhados pela referência frontal.
 - Documentação atualizada em `firmware/README.md`, `docs/arquitetura.md` e `docs/testes-e-calibracao.md`.
+
+## 2026-12-24 — Levantamento de Hardware e Planejamento de Telemetria
+- Registrados os componentes reais do robô em `README.md`, `docs/lista-de-materiais.md` e `docs/arquitetura.md`:
+  - **Motores:** 2× micromotores N20 (`1000 RPM @ 12 V` / `~500 RPM @ 6 V`).
+  - **Alimentação:** 2× baterias Li-ion 18650 em série (`7,4 V` nominal / `8,4 V` carga cheia).
+  - **Mecânica:** chassi impresso em 3D (modelo proprietário), rodas 3D (Bambu Lab) e pneus artesanais em EVA (~`3 mm`).
+  - **Sensores:** QTR-8 Digital genérico (8 canais).
+- Definido o plano de telemetria futura com **Bluetooth HC-05** para coleta de dados em pista e geração de gráficos comparativos (PD vs. Fuzzy Mamdani).
