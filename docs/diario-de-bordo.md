@@ -13,3 +13,9 @@ Registro cronológico das atividades, decisões técnicas e avanços do projeto 
 - Adicionado o código funcional inicial do controlador PD em [`firmware/pd_base/pid_com_kp_e_kd.ino`](../firmware/pd_base/pid_com_kp_e_kd.ino).
 - Documentados pinout do Arduino Nano, Ponte H TB6612FNG, sensor QTR-8 Digital e parâmetros atuais (`Kp = 12`, `Kd = 16`, `velocidadeBase = 255`).
 - **Próximo passo:** validar na bancada a correspondência física de motores (direito/esquerdo) e ordem dos 8 sensores, além de registrar detalhes mecânicos e de alimentação.
+
+## 2026-12-24 — Validação de Bancada (Motores e Sensores)
+- Executados testes isolados de bancada para motores (`TB6612FNG`) e sensores (`QTR-8 Digital`).
+- Confirmado (olhando o robô por trás): **Motor A = Esquerdo** (frente no positivo), **Motor B = Direito** (frente no positivo), **S8 na extrema esquerda (`+24`)** e **S1 na extrema direita (`-24`)**, com `HIGH (1)` na linha preta e `LOW (0)` no fundo branco.
+- Validado que a lei de controle do `pd_base` é 100% coerente fisicamente; apenas os comentários originais de direita/esquerda dos motores estavam espelhados pela referência frontal.
+- Documentação atualizada em `firmware/README.md`, `docs/arquitetura.md` e `docs/testes-e-calibracao.md`.
