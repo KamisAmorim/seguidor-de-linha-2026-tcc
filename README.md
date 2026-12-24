@@ -12,7 +12,7 @@ Repositório dedicado à documentação técnica, desenvolvimento de hardware, f
 - **Autor(a):** Kamilla Rebeka ([@KamisAmorim](https://github.com/KamisAmorim))
 - **Instituição / Curso:** *(a definir)*
 - **Orientador(a):** *(a definir)*
-- **Objetivo:** *(descrever o objetivo geral do TCC e os diferenciais deste seguidor de linha)*
+- **Objetivo:** Desenvolver e comparar o desempenho de dois controladores em um robô seguidor de linha: **Controlador PD** (Proporcional-Derivativo) e **Controlador Fuzzy Mamdani** (baseado em erro e variação do erro).
 
 ---
 
@@ -20,18 +20,20 @@ Repositório dedicado à documentação técnica, desenvolvimento de hardware, f
 
 ```text
 seguidor-de-linha-2026-tcc/
-├── README.md                    # Visão geral do projeto
+├── README.md                        # Visão geral do projeto
 ├── docs/
-│   ├── arquitetura.md           # Diagrama de blocos e arquitetura do sistema
-│   ├── lista-de-materiais.md    # Lista de componentes (BOM) e custos
-│   ├── testes-e-calibracao.md   # Sintonia de controle (ex.: PID) e testes em pista
-│   └── diario-de-bordo.md       # Histórico cronológico de avanços e decisões
+│   ├── arquitetura.md               # Diagrama de blocos e arquitetura do sistema
+│   ├── lista-de-materiais.md        # Lista de componentes (BOM) e custos
+│   ├── testes-e-calibracao.md       # Sintonia de controle (PD / Fuzzy) e testes em pista
+│   └── diario-de-bordo.md           # Histórico cronológico de avanços e decisões
 ├── firmware/
-│   └── README.md                # Códigos-fonte, bibliotecas e mapa de pinos
+│   ├── README.md                    # Pinout e explicação dos controladores
+│   └── pd_base/
+│       └── pid_com_kp_e_kd.ino      # Código PD inicial funcional (em validação)
 ├── hardware/
-│   └── README.md                # Esquemáticos elétricos, PCB e modelagem 3D/chassi
+│   └── README.md                    # Esquemáticos elétricos, PCB e modelagem 3D/chassi
 └── midia/
-    └── README.md                # Fotos da montagem e vídeos de testes
+    └── README.md                    # Fotos da montagem e vídeos de testes
 ```
 
 ---
@@ -40,13 +42,13 @@ seguidor-de-linha-2026-tcc/
 
 | Subsist. | Componente / Tecnologia | Detalhes / Observações |
 | :--- | :--- | :--- |
-| **Microcontrolador** | *A definir* | *Ex.: ESP32, Arduino Nano, STM32...* |
-| **Sensores de Linha** | *A definir* | *Ex.: Array IR (QTR-8A, TCRT5000...)* |
-| **Driver de Motores** | *A definir* | *Ex.: TB6612FNG, L298N, DRV8833...* |
-| **Motores** | *A definir* | *Ex.: Micromotores N20 (RPM / redução)* |
-| **Alimentação** | *A definir* | *Ex.: Bateria LiPo 2S/3S + regulador* |
-| **Chassi / Mecânica** | *A definir* | *Ex.: Impressão 3D, acrílico, fibra...* |
-| **Algoritmo de Controle** | *A definir* | *Ex.: Controle PID, leitura de curvas/cruzamentos* |
+| **Microcontrolador** | Arduino Nano | Comunicação Serial a `115200 bps` |
+| **Sensores de Linha** | Array QTR-8 Digital | 8 sensores digitais (`IR` ligado ao 5V) |
+| **Driver de Motores** | Ponte H TB6612FNG | 2 canais PWM (`STBY` ligado ao 5V) |
+| **Motores** | *A definir* | *Modelo, tensão e redução (RPM)* |
+| **Alimentação** | *A definir* | *Tipo de bateria e regulação* |
+| **Chassi / Mecânica** | *A definir* | *Material, peso e dimensões* |
+| **Algoritmos de Controle** | PD e Fuzzy Mamdani | Comparação de desempenho no TCC |
 
 ---
 
