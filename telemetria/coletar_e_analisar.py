@@ -161,10 +161,87 @@ def calcular_metricas_arquivo(caminho: str) -> dict:
         "TV_U": tv_u,
         "EVENTOS_999": float(eventos_999),
         "TEMPO_999_MS": tempo_999_s * 1000.0,
+        "pct_centro": 100.0 * sum(1 for e in erros if abs(e) <= 6) / n,
+        "pct_medio": 100.0 * sum(1 for e in erros if 6 < abs(e) <= 12) / n,
+        "pct_borda": 100.0 * sum(1 for e in erros if abs(e) > 12) / n,
+        "pct_999": 100.0 * amostras_999 / max(len(todos_tempos_s), 1),
         "serie_t": tempos_s,
         "serie_e": erros,
         "serie_u": correcoes,
     }
+
+
+def _pertinencia_trap(x: float, a: float, b: float, c: float, d: float) -> float:
+    if x <= a or x >= d:
+        if (x == a and a == b) or (x == d and c == d):
+            return 1.0
+        return 0.0
+    if b <= x <= c:
+        return 1.0
+    if a < x < b:
+        return (x - a) / (b - a)
+    return (d - x) / (d - c)
+
+
+def _avaliar_fuzzy_5x5(erro: float, de: float, gu: float = 0.50) -> float:
+    """Reproduz exatamente a inferencia Mamdani 5x5 + centroide do firmware eFLL."""
+    sets_e = [
+        (-24, -24, -18, -10),
+        (-18, -10, -10, 0),
+        (-8, 0, 0, 8),
+        (0, 10, 10, 18),
+        (10, 18, 24, 24),
+    ]
+    sets_de = [
+        (-18, -18, -12, -6),
+        (-12, -6, -6, 0),
+        (-5, 0, 0, 5),
+        (0, 6, 6, 12),
+        (6, 12, 18, 18),
+    ]
+    sets_u = [
+        (-350, -350, -255, -160),
+        (-200, -110, -110, -20),
+        (-65, 0, 0, 65),
+        (20, 110, 110, 200),
+        (160, 255, 350, 350),
+    ]
+    tabela = [
+        [0, 0, 0, 1, 2],
+        [0, 0, 1, 2, 3],
+        [0, 1, 2, 3, 4],
+        [1, 2, 3, 4, 4],
+        [2, 3, 4, 4, 4],
+    ]
+    mu_e = [_pertinencia_trap(erro, *s) for s in sets_e]
+    mu_de = [_pertinencia_trap(de, *s) for s in sets_de]
+    ativ_u = [0.0] * 5
+    for i in range(5):
+        for j in range(5):
+            grau = min(mu_e[i], mu_de[j])
+            out_idx = tabela[i][j]
+            if grau > ativ_u[out_idx]:
+                ativ_u[out_idx] = grau
+
+    # Integracao numerica do centroide em [-350, 350]
+    num = 0.0
+    den = 0.0
+    passo = 5.0
+    u = -350.0
+    while u <= 350.0:
+        mu_agreg = 0.0
+        for idx in range(5):
+            if ativ_u[idx] > 0.0:
+                val = min(ativ_u[idx], _pertinencia_trap(u, *sets_u[idx]))
+                if val > mu_agreg:
+                    mu_agreg = val
+        num += u * mu_agreg
+        den += mu_agreg
+        u += passo
+
+    if den == 0.0:
+        return 0.0
+    return max(-255.0, min(255.0, (num / den) * gu))
 
 
 def resumir_grupo(nome: str, lista: list) -> None:
@@ -201,30 +278,147 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
             return
 
         os.makedirs(pasta_graficos, exist_ok=True)
+        cor_pd = "#1f77b4"
+        cor_fz = "#d62728"
+
+        # -----------------------------------------------------------------
+        # GRAFICO 1: Series temporais (Erro e Sinal de Controle)
+        # -----------------------------------------------------------------
         ex_pd = res_pd[0]
         ex_fz = res_fz[0]
-
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=False)
-        ax1.plot(ex_pd["serie_t"], ex_pd["serie_e"], label="PD Clássico", linewidth=1.3)
-        ax1.plot(ex_fz["serie_t"], ex_fz["serie_e"], label="Fuzzy-PD Mamdani", linewidth=1.3, alpha=0.85)
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.5, 6.2), sharex=False)
+        ax1.plot(ex_pd["serie_t"], ex_pd["serie_e"], color=cor_pd, label="PD Clássico (Kp=5,5; Kd=3,0)", linewidth=1.25)
+        ax1.plot(ex_fz["serie_t"], ex_fz["serie_e"], color=cor_fz, label="Fuzzy-PD Mamdani 5×5 (Gu=0,50)", linewidth=1.25, alpha=0.85)
         ax1.axhline(0, color="black", linestyle="--", linewidth=0.8)
-        ax1.set_ylabel("Erro de Posição")
-        ax1.set_title("Comparação Experimental em Pista: Erro Lateral e Sinal de Controle")
-        ax1.legend()
-        ax1.grid(True, alpha=0.3)
+        ax1.axhline(12, color="gray", linestyle=":", linewidth=0.7)
+        ax1.axhline(-12, color="gray", linestyle=":", linewidth=0.7)
+        ax1.set_ylabel("Erro de Posição (unid. sensor)")
+        ax1.set_ylim(-27, 29)
+        ax1.set_title("Resposta Temporal em Pista: Erro Lateral e Sinal de Controle (100 Hz)", pad=22)
+        ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=True)
+        ax1.grid(True, alpha=0.28)
 
-        ax2.plot(ex_pd["serie_t"], ex_pd["serie_u"], label="Correção PD", linewidth=1.2)
-        ax2.plot(ex_fz["serie_t"], ex_fz["serie_u"], label="Correção Fuzzy-PD", linewidth=1.2, alpha=0.85)
+        ax2.plot(ex_pd["serie_t"], ex_pd["serie_u"], color=cor_pd, label="Sinal de Controle — PD", linewidth=1.15)
+        ax2.plot(ex_fz["serie_t"], ex_fz["serie_u"], color=cor_fz, label="Sinal de Controle — Fuzzy-PD", linewidth=1.15, alpha=0.82)
+        ax2.axhline(0, color="black", linestyle="--", linewidth=0.8)
         ax2.set_xlabel("Tempo (s)")
-        ax2.set_ylabel("Sinal de Controle u[k] (PWM)")
-        ax2.legend()
-        ax2.grid(True, alpha=0.3)
+        ax2.set_ylabel("Correção u[k] (PWM)")
+        ax2.set_ylim(-165, 185)
+        ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=2, frameon=True)
+        ax2.grid(True, alpha=0.28)
 
         plt.tight_layout()
-        caminho_fig = os.path.join(pasta_graficos, "comparacao_temporal_pd_vs_fuzzy.png")
-        plt.savefig(caminho_fig, dpi=300)
+        f1 = os.path.join(pasta_graficos, "01_comparacao_temporal_pd_vs_fuzzy.png")
+        plt.savefig(f1, dpi=300)
         plt.close(fig)
-        print(f"\n[GRÁFICO SALVO] {caminho_fig} (300 DPI — pronto para o TCC!)")
+
+        # -----------------------------------------------------------------
+        # GRAFICO 2: Barras com Media +- Desvio Padrao (5 voltas)
+        # -----------------------------------------------------------------
+        metricas_bar = [
+            ("tempo_s", "Tempo de Volta (s)"),
+            ("IAE", "IAE — Erro Absoluto Acumulado"),
+            ("ISE", "ISE — Erro Quadrático Acumulado"),
+            ("TV_U", "Esforço de Controle (TVu)"),
+        ]
+        fig, axes = plt.subplots(2, 2, figsize=(10, 6.8))
+        for ax, (chave, titulo) in zip(axes.flat, metricas_bar):
+            v_pd = [r[chave] for r in res_pd]
+            v_fz = [r[chave] for r in res_fz]
+            m_pd = statistics.mean(v_pd)
+            m_fz = statistics.mean(v_fz)
+            s_pd = statistics.stdev(v_pd) if len(v_pd) > 1 else 0.0
+            s_fz = statistics.stdev(v_fz) if len(v_fz) > 1 else 0.0
+
+            barras = ax.bar(
+                ["PD Clássico", "Fuzzy-PD 5×5"],
+                [m_pd, m_fz],
+                yerr=[s_pd, s_fz],
+                capsize=6,
+                color=[cor_pd, cor_fz],
+                alpha=0.88,
+                width=0.52,
+            )
+            diff_pct = ((m_fz - m_pd) / m_pd * 100.0) if m_pd != 0 else 0.0
+            sinal = "+" if diff_pct >= 0 else ""
+            ax.set_title(f"{titulo}\n(Fuzzy vs. PD: {sinal}{diff_pct:.1f}%)", fontsize=10.5, fontweight="bold")
+            ax.grid(True, axis="y", alpha=0.3)
+            topo = max(m_pd + s_pd, m_fz + s_fz)
+            ax.set_ylim(0, topo * 1.22)
+            for b, m, s in zip(barras, [m_pd, m_fz], [s_pd, s_fz]):
+                ax.text(
+                    b.get_x() + b.get_width() / 2.0,
+                    m + s + topo * 0.03,
+                    f"{m:.2f} ± {s:.2f}" if topo < 100 else f"{m:.1f} ± {s:.1f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=9,
+                    fontweight="bold",
+                )
+
+        fig.suptitle(f"Comparação Quantitativa: PD vs. Fuzzy-PD Mamdani (n = {len(res_pd)} voltas)", fontsize=12, fontweight="bold")
+        plt.tight_layout()
+        f2 = os.path.join(pasta_graficos, "02_barras_metricas_pd_vs_fuzzy.png")
+        plt.savefig(f2, dpi=300)
+        plt.close(fig)
+
+        # -----------------------------------------------------------------
+        # GRAFICO 3: Distribuicao de Zonas de Erro na Pista (%)
+        # -----------------------------------------------------------------
+        zonas = ["Centralizado\n(|e| ≤ 6)", "Desvio Moderado\n(7 ≤ |e| ≤ 12)", "Borda / Curva\n(|e| > 12)", "Perda de Linha\n(erro = 999)"]
+        ch_z = ["pct_centro", "pct_medio", "pct_borda", "pct_999"]
+        pd_z = [statistics.mean([r[c] for r in res_pd]) for c in ch_z]
+        fz_z = [statistics.mean([r[c] for r in res_fz]) for c in ch_z]
+
+        x = list(range(len(zonas)))
+        larg = 0.36
+        fig, ax = plt.subplots(figsize=(9.5, 4.8))
+        b1 = ax.bar([i - larg / 2 for i in x], pd_z, width=larg, label="PD Clássico", color=cor_pd, alpha=0.88)
+        b2 = ax.bar([i + larg / 2 for i in x], fz_z, width=larg, label="Fuzzy-PD 5×5", color=cor_fz, alpha=0.88)
+        for b in list(b1) + list(b2):
+            h = b.get_height()
+            ax.text(b.get_x() + b.get_width() / 2.0, h + 0.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=9, fontweight="bold")
+        ax.set_xticks(x)
+        ax.set_xticklabels(zonas)
+        ax.set_ylabel("Percentual do Tempo de Volta (%)")
+        ax.set_ylim(0, max(pd_z + fz_z) * 1.18)
+        ax.set_title("Distribuição do Tempo de Permanência por Faixa de Erro Lateral")
+        ax.legend()
+        ax.grid(True, axis="y", alpha=0.3)
+        plt.tight_layout()
+        f3 = os.path.join(pasta_graficos, "03_distribuicao_zonas_erro.png")
+        plt.savefig(f3, dpi=300)
+        plt.close(fig)
+
+        # -----------------------------------------------------------------
+        # GRAFICO 4: Mapa / Superficie de Controle (PD Linear vs. Fuzzy Nao Linear)
+        # -----------------------------------------------------------------
+        es_grid = [-24 + i * 2 for i in range(25)]
+        des_grid = [-18 + j * 1.5 for j in range(25)]
+        z_pd = [[max(-255.0, min(255.0, 5.5 * e + 3.0 * de)) for e in es_grid] for de in des_grid]
+        z_fz = [[_avaliar_fuzzy_5x5(e, de, 0.50) for e in es_grid] for de in des_grid]
+
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.8), sharey=True)
+        im1 = ax1.imshow(z_pd, extent=[-24, 24, -18, 18], origin="lower", aspect="auto", cmap="RdBu_r", vmin=-180, vmax=180)
+        ax1.set_title("PD Linear (Kp=5,5; Kd=3,0)", fontsize=10.5, fontweight="bold", pad=8)
+        ax1.set_xlabel("Erro de Posição e[k]")
+        ax1.set_ylabel("Variação do Erro Δe[k]")
+
+        im2 = ax2.imshow(z_fz, extent=[-24, 24, -18, 18], origin="lower", aspect="auto", cmap="RdBu_r", vmin=-180, vmax=180)
+        ax2.set_title("Fuzzy-PD 5×5 Não Linear (Gu=0,50)", fontsize=10.5, fontweight="bold", pad=8)
+        ax2.set_xlabel("Erro de Posição e[k]")
+
+        fig.subplots_adjust(wspace=0.14, top=0.84)
+        cbar = fig.colorbar(im2, ax=[ax1, ax2], shrink=0.88, pad=0.03)
+        cbar.set_label("Sinal de Controle u[k] (PWM)")
+        fig.suptitle("Superfícies de Decisão: Plano Linear (PD) vs. Regras Mamdani (Fuzzy-PD)", fontsize=12, fontweight="bold", y=0.96)
+        f4 = os.path.join(pasta_graficos, "04_superficie_controle_pd_vs_fuzzy.png")
+        plt.savefig(f4, dpi=300, bbox_inches="tight")
+        plt.close(fig)
+
+        print("\n[4 GRÁFICOS 300 DPI SALVOS NA PASTA graficos/]")
+        for caminho_fig in (f1, f2, f3, f4):
+            print(f"  - {caminho_fig}")
 
 
 def main() -> None:
