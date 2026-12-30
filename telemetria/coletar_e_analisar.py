@@ -83,9 +83,15 @@ def gravar_telemetria(porta: str, baud: int, controlador: str, volta: int, pasta
 
 
 def calcular_metricas_arquivo(caminho: str) -> dict:
+    todos_tempos_s = []
     tempos_s = []
     erros = []
     correcoes = []
+
+    amostras_999 = 0
+    eventos_999 = 0
+    tempo_999_s = 0.0
+    em_perda = False
 
     with open(caminho, "r", encoding="utf-8") as f_csv:
         reader = csv.DictReader(f_csv)
@@ -95,26 +101,52 @@ def calcular_metricas_arquivo(caminho: str) -> dict:
             # Filtra eventuais glitches de bit no Bluetooth (salto negativo ou > 5 s)
             if ultimo_t is not None and (t_s <= ultimo_t or (t_s - ultimo_t) > 5.0):
                 continue
+            dt_real = (t_s - ultimo_t) if ultimo_t is not None else 0.01
             ultimo_t = t_s
+            todos_tempos_s.append(t_s)
+
+            e_val = float(row["erro"])
+            u_val = float(row["correcao"])
+
+            if int(round(e_val)) == 999:
+                amostras_999 += 1
+                tempo_999_s += dt_real
+                if not em_perda:
+                    eventos_999 += 1
+                    em_perda = True
+                continue
+
+            em_perda = False
             tempos_s.append(t_s)
-            erros.append(float(row["erro"]))
-            correcoes.append(float(row["correcao"]))
+            erros.append(e_val)
+            correcoes.append(u_val)
 
     n = len(erros)
     if n < 2:
-        raise ValueError(f"Arquivo {caminho} possui poucas amostras ({n}).")
+        raise ValueError(f"Arquivo {caminho} possui poucas amostras válidas ({n}).")
 
-    duracao_s = tempos_s[-1] - tempos_s[0]
-    dts = [max(tempos_s[k] - tempos_s[k - 1], 0.001) for k in range(1, n)]
-    ts_medio = sum(dts) / len(dts)
+    duracao_s = todos_tempos_s[-1] - todos_tempos_s[0]
+    dts_todos = [max(todos_tempos_s[k] - todos_tempos_s[k - 1], 0.001) for k in range(1, len(todos_tempos_s))]
+    ts_medio = sum(dts_todos) / len(dts_todos)
 
-    # Integrais discretas com passo real dt
-    iae = sum(abs(erros[k]) * dts[k - 1] for k in range(1, n))
-    ise = sum((erros[k] ** 2) * dts[k - 1] for k in range(1, n))
+    # Integrais discretas apenas sobre amostras validas (exclui 999 e evita salto de dt apos 999)
+    iae = 0.0
+    ise = 0.0
+    tv_u = 0.0
+    for k in range(1, n):
+        dt_k = tempos_s[k] - tempos_s[k - 1]
+        if dt_k > 0.05:
+            # Cruzou um trecho de perda de linha (999): usa Ts nominal para nao inflar integral
+            dt_k = ts_medio
+        else:
+            dt_k = max(dt_k, 0.001)
+            tv_u += abs(correcoes[k] - correcoes[k - 1])
+        iae += abs(erros[k]) * dt_k
+        ise += (erros[k] ** 2) * dt_k
+
     mae = sum(abs(e) for e in erros) / n
     rmse = math.sqrt(sum(e ** 2 for e in erros) / n)
     erro_max = max(abs(e) for e in erros)
-    tv_u = sum(abs(correcoes[k] - correcoes[k - 1]) for k in range(1, n))
 
     return {
         "arquivo": os.path.basename(caminho),
@@ -127,6 +159,8 @@ def calcular_metricas_arquivo(caminho: str) -> dict:
         "RMSE": rmse,
         "ERRO_MAX": erro_max,
         "TV_U": tv_u,
+        "EVENTOS_999": float(eventos_999),
+        "TEMPO_999_MS": tempo_999_s * 1000.0,
         "serie_t": tempos_s,
         "serie_e": erros,
         "serie_u": correcoes,
@@ -135,12 +169,12 @@ def calcular_metricas_arquivo(caminho: str) -> dict:
 
 def resumir_grupo(nome: str, lista: list) -> None:
     print(f"\n==================== {nome} ({len(lista)} voltas) ====================")
-    chaves = ["tempo_s", "IAE", "MAE", "ISE", "RMSE", "ERRO_MAX", "TV_U"]
+    chaves = ["tempo_s", "ts_ms", "EVENTOS_999", "TEMPO_999_MS", "IAE", "MAE", "ISE", "RMSE", "ERRO_MAX", "TV_U"]
     for ch in chaves:
         vals = [item[ch] for item in lista]
         media = statistics.mean(vals)
         dp = statistics.stdev(vals) if len(vals) > 1 else 0.0
-        print(f"  {ch:10s}: {media:10.3f}  (± {dp:.3f})")
+        print(f"  {ch:13s}: {media:10.3f}  (± {dp:.3f})")
 
 
 def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
