@@ -1,6 +1,6 @@
 # 🧪 Testes e Calibração
 
-Registro dos testes em bancada e em pista, abrangendo validação de hardware, sintonia dos controladores (**PD** e **Fuzzy-PD Mamdani 5×5**) e validação da telemetria Bluetooth HC-05.
+Registro dos testes em bancada, sintonia guiada por telemetria e **coleta experimental oficial** comparando o controlador **PD Clássico** e o controlador **Fuzzy-PD Mamdani 5×5 (`eFLL`)**.
 
 ---
 
@@ -17,34 +17,39 @@ Referência adotada: **olhando o robô por trás** (perspectiva do motorista).
 
 ---
 
-## 2. Testes Preliminares em Pista SEM HC-05 (2026-12-28)
+## 2. Coleta Experimental Oficial com Telemetria HC-05 (2026-12-30)
 
-Com período fixo `TS_MS = 10 ms` e velocidade base adaptativa (`velBaseMax = 230`, `velBaseMin = 130`, `Kve = 3.0`, `Kvd = 4.0`):
+**Condições experimentais padronizadas:**
+- **Hardware idêntico:** Arduino Nano, TB6612FNG, 2× N20 (`1000 RPM @ 12 V`), QTR-8 Digital, capacitor `100 µF / 16 V`, HC-05 a `115200 bps` com partida/parada remota (`G`/`S`) e log explícito de perda de linha (`erro = 999`).
+- **Tensão inicial das baterias 2S Li-ion:** **`8,10 V`** no bloco PD e **`8,13 V`** no bloco Fuzzy *(diferença de apenas `0,03 V`)*.
+- **Rotinas compartilhadas:** `TS_MS = 10 ms` (`100 Hz`), velocidade base adaptativa (`velBaseMax = 230`, `velBaseMin = 130`, `Kve = 3.0`, `Kvd = 4.0`) e recuperação `999` com prevenção de pico derivativo.
+- **Dados brutos:** disponíveis em [`telemetria/dados_oficiais/`](../telemetria/dados_oficiais/) e gráficos em [`telemetria/graficos/`](../telemetria/graficos/).
 
-| Controlador | Parâmetros | Voltas Cronometradas (s) | Média ± DP | Melhor Volta | Observação |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| **PD** (`pd_sem_hc05`) | `Kp = 4.0`, `Kd = 2.0` | `10,81` \| `9,55` \| `9,45` \| `9,60` \| `9,62` | `9,81 ± 0,57 s` | `9,45 s` | 5/5 voltas completadas, alta repetibilidade |
-| **Fuzzy-PD 5×5** (`fuzzy_sem_hc05`) | `Gu = 0.35` | `10,35` \| `9,19` \| `10,52` \| `9,14` \| `9,48` | `9,74 ± 0,65 s` | `9,14 s` | 5/5 voltas completadas, reta muito suave |
+### 2.1 Resultados Consolidados ($n = 5$ voltas válidas por controlador)
 
----
+| Métrica | PD Clássico (`Kp=5,5; Kd=3,0`) | Fuzzy-PD 5×5 (`Gu=0,50`) | Diferença (Fuzzy vs. PD) |
+| :--- | :---: | :---: | :---: |
+| **Período real de amostragem (`dt`)** | `10,04 ± 0,00 ms` | `10,04 ± 0,00 ms` | `0,0%` *(idêntico)* |
+| **Tempo de volta** | **`9,10 ± 0,12 s`** | `9,39 ± 0,11 s` | `+3,2%` (`+0,29 s`) |
+| **Eventos de perda de linha (`999`)** | `0,80 ± 0,45` *(4/5 voltas)* | **`0,20 ± 0,45`** *(4/5 com ZERO)* | **`-75,0%`** |
+| **Tempo em recuperação (`999`)** | `52,2 ± 34,5 ms` | **`8,0 ± 17,9 ms`** | **`-84,7%`** |
+| **IAE** *(erro absoluto acumulado)* | `96,34 ± 2,24` | **`83,44 ± 0,38`** | **`-13,4%`** |
+| **MAE** *(erro absoluto médio)* | `10,62 ± 0,18` | **`8,87 ± 0,12`** | **`-16,5%`** |
+| **ISE** *(erro quadrático acumulado)* | `1.579,1 ± 51,0` | **`1.160,4 ± 22,0`** | **`-26,5%`** |
+| **RMSE** *(raiz do erro quadrático médio)* | `13,18 ± 0,19` | **`11,10 ± 0,16`** | **`-15,8%`** |
+| **Permanência centralizada (`\|e\| ≤ 6`)** | `42,8 ± 0,8%` | **`47,0 ± 0,9%`** | **`+4,2 p.p.`** |
+| **Permanência na borda (`\|e\| > 12`)** | `40,9 ± 0,9%` | **`32,5 ± 0,9%`** | **`-8,5 p.p.`** |
+| **Esforço / Variação Total ($TV_u$)** | **`9.064 ± 188`** | `21.149 ± 684` | `+133,3%` |
+| **Média de `\|correção\|` (PWM)** | **`59,51 ± 1,02`** | `67,62 ± 0,72` | `+13,6%` |
 
-## 3. Sintonia Guiada por Telemetria Bluetooth HC-05 (2026-12-29)
+### 2.2 Custo Computacional no Arduino Nano (ATmega328P)
 
-Após soldagem do soquete do HC-05 (`115200 bps`) e implementação do controle remoto de partida/parada (`G`/`S`), os dados de telemetria (`dt` médio cravado em **`10,04 ms`**) permitiram diagnosticar a saturação nas curvas fechadas e refinar os ganhos finais:
+| Recurso | PD Clássico (`pd_evoluido.ino`) | Fuzzy-PD 5×5 (`fuzzy_mamdani_5x5.ino`) |
+| :--- | :---: | :---: |
+| **Memória Flash (máx. `30.720 B`)** | **`4.906 bytes (15%)`** | `15.330 bytes (49%)` (`3,1×` maior) |
+| **SRAM Estática (máx. `2.048 B`)** | **`213 bytes (10%)`** | `265 bytes (12%)` + *heap* dinâmico (`eFLL`) |
+| **Frequência Efetiva Real** | `~99,6 Hz` (`10,04 ms`) | `~99,6 Hz` (`10,04 ms`) |
 
-| Ensaio | Controlador e Parâmetros | Tempo | Perdas de linha (`999`) | IAE | MAE | ISE | RMSE | Esforço ($TV_u$) | Correção Máx. |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Preliminar | PD (`Kp=4.0, Kd=2.0`) | `24,62 s` | `17` | `310,25` | `11,27` | `5839,1` | `14,17` | `13.058` | `±132` |
-| **Validado** | **PD (`Kp=5.5, Kd=3.0`)** | **`9,02 s`** | `1` (`80 ms`) | `90,86` | `9,95` | `1413,6` | `12,38` | **`8.516`** | `±141` |
-| Preliminar | Fuzzy 5×5 (`Gu=0.35`) | `10,39 s` | `5` | `124,22` | `10,41` | `2226,5` | `12,95` | `13.615` | `±96` |
-| **Validado** | **Fuzzy 5×5 (`Gu=0.50`)** | **`9,18 s`** | **`0` (ZERO)** | **`80,39`** | **`8,75`** | **`1100,0`** | **`10,94`** | `19.986` | `±138` |
-
-### Principais Achados da Validação com Telemetria
-1. **Determinismo temporal comprovado:** a telemetria CSV enxuta (`~15 bytes @ 115200 bps`) manteve `dt = 10,04 ms` em ambos os controladores, sem introduzir atraso na malha.
-2. **Critério físico de sintonia:** com `velBaseMin = 130` em curvas fechadas, correções máximas abaixo de `~100` (`Kp=4.0` ou `Gu=0.35`) impediam a frenagem efetiva da roda interna. O ajuste para `~±140` (`Kp=5.5, Kd=3.0` no PD e `Gu=0.50` no Fuzzy) eliminou as perdas de linha.
-3. ***Trade-off* observado:** o **Fuzzy-PD 5×5** apresentou menor erro acumulado (**-11,5% IAE**), menor erro em curvas (**-22,2% ISE**) e **0 perdas de linha**, enquanto o **PD** obteve tempo equivalente (`9,02 s` vs. `9,18 s`) com **menos da metade do esforço de controle ($TV_u$)**.
-
----
-
-## 4. Coleta Oficial para o Artigo *(Próxima Etapa)*
-- Executar 5 voltas válidas consecutivas de cada controlador (`PD` e `Fuzzy-PD 5×5`) com o mesmo par de células 18650 recarregadas e tensão aferida em multímetro antes de cada bloco, para compor a tabela estatística final (média ± desvio padrão) e os gráficos em `300 DPI`.
+### 2.3 Síntese Experimental
+- **Precisão e segurança nas curvas:** o **Fuzzy-PD Mamdani 5×5** reduziu o **IAE em 13,4%**, o **ISE em 26,5%** e o tempo em perda de linha em **84,7%** (concluindo 4 de 5 voltas sem nenhuma perda de linha).
+- **Velocidade, suavidade e leveza computacional:** o **PD Clássico** completou a pista **0,29 s mais rápido**, exigiu **57% menos variação de esforço nos motores ($TV_u$)** e consumiu **menos de um terço da memória Flash** do ATmega328P.
