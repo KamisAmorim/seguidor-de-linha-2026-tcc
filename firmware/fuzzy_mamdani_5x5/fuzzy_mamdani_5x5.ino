@@ -341,14 +341,19 @@ void loop() {
   int erro = calcularErro();
 
   if (erro == 999) {
+    int cmdBusca = 0;
     if (ultimoErro < 0) {
       mover(velocidadeBusca, -velocidadeBusca);
+      cmdBusca = -velocidadeBusca;
     } else if (ultimoErro > 0) {
       mover(-velocidadeBusca, velocidadeBusca);
+      cmdBusca = velocidadeBusca;
     } else {
       parar();
+      cmdBusca = 0;
     }
     erroAnterior = ultimoErro;
+    enviarTelemetriaCSV(agora, 999, 0, cmdBusca);
     return;
   }
 
