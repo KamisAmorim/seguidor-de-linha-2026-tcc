@@ -247,20 +247,25 @@ void loop() {
 
   int erro = calcularErro();
 
-  // 1. Rotina de recuperacao de linha perdida
+  // 1. Rotina de recuperacao de linha perdida (registra 999 explicitamente na telemetria)
   if (erro == 999) {
+    int cmdBusca = 0;
     if (ultimoErro < 0) {
       // Linha saiu pela direita -> gira para a direita
       mover(velocidadeBusca, -velocidadeBusca);
+      cmdBusca = -velocidadeBusca;
     } else if (ultimoErro > 0) {
       // Linha saiu pela esquerda -> gira para a esquerda
       mover(-velocidadeBusca, velocidadeBusca);
+      cmdBusca = velocidadeBusca;
     } else {
       parar();
+      cmdBusca = 0;
     }
 
     // Previne pico derivativo ao reencontrar a faixa
     erroAnterior = ultimoErro;
+    enviarTelemetriaCSV(agora, 999, 0, cmdBusca);
     return;
   }
 
