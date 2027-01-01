@@ -4,9 +4,9 @@
   CONTROLADOR 2: FUZZY-PD MAMDANI 5x5 (BIBLIOTECA eFLL) CORRIGIDO
   ====================================================================
   Correcoes em relacao a versao 3x3 preliminar:
-    1. Universo de saida estendido nos extremos (-350..+350) para que o
-       centroide da defuzzificacao Mamdani alcance +-255 reais nas curvas
-       (elimina o teto anterior de ~156).
+    1. Universo de saida bruta estendido nos extremos (-350..+350) para evitar
+       compressao do centroide antes da escala (u_bruta ~+-278); apos aplicar
+       ganhoSaida (Gu = 0.50), a correcao efetiva limita-se a aprox. +-139 PWM.
     2. Universo da variacao do erro ajustado para [-18, +18], compativel
        com os saltos reais dos sensores por ciclo de 10 ms (3 a 12 pontos).
     3. Matriz 5x5 (25 regras) reutilizando 5 consequentes na memoria RAM
@@ -96,7 +96,7 @@ FuzzySet *deZ  = new FuzzySet( -5,   0,   0,   5);
 FuzzySet *deP  = new FuzzySet(  0,   6,   6,  12);
 FuzzySet *deMP = new FuzzySet(  6,  12,  18,  18);
 
-// Saida: Correcao [-350 a +350 -> centroide atinge +-255 apos constrain]
+// Saida bruta [-350 a +350 -> centroide bruto ~+-278; com Gu=0.50, efetivo ~+-139 PWM]
 FuzzySet *uMN = new FuzzySet(-350, -350, -255, -160);
 FuzzySet *uN  = new FuzzySet(-200, -110, -110,  -20);
 FuzzySet *uZ  = new FuzzySet( -65,    0,    0,   65);
