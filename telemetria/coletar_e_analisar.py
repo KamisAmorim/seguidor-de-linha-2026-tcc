@@ -255,15 +255,15 @@ def resumir_grupo(nome: str, lista: list) -> None:
 
 
 def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
-    arqs_pd = sorted(glob.glob(os.path.join(pasta_dados, "PD_*.csv")))
-    arqs_fz = sorted(glob.glob(os.path.join(pasta_dados, "FUZZY_*.csv")))
+    arqs_pd = [a for a in sorted(glob.glob(os.path.join(pasta_dados, "PD_*.csv"))) if os.path.getsize(a) > 0]
+    arqs_fz = [a for a in sorted(glob.glob(os.path.join(pasta_dados, "FUZZY_*.csv"))) if os.path.getsize(a) > 0]
 
     if not arqs_pd and not arqs_fz:
-        print(f"Nenhum CSV encontrado em '{pasta_dados}/'.")
+        print(f"Nenhum CSV válido encontrado em '{pasta_dados}/'.")
         return
 
-    res_pd = [calcular_metricas_arquivo(a) for a in arqs_pd]
-    res_fz = [calcular_metricas_arquivo(a) for a in arqs_fz]
+    res_pd = [m for m in (calcular_metricas_arquivo(a) for a in arqs_pd) if m["amostras"] > 0]
+    res_fz = [m for m in (calcular_metricas_arquivo(a) for a in arqs_fz) if m["amostras"] > 0]
 
     if res_pd:
         resumir_grupo("CONTROLADOR PD", res_pd)
@@ -433,7 +433,8 @@ def main() -> None:
     p_grav.add_argument("--pasta", default="dados")
 
     p_ana = sub.add_parser("analisar", help="Calcula IAE, ISE, RMSE, TVu e gera gráficos")
-    p_ana.add_argument("--pasta", default="dados")
+    pasta_padrao = "dados_oficiais" if os.path.isdir("dados_oficiais") else "dados"
+    p_ana.add_argument("--pasta", default=pasta_padrao)
     p_ana.add_argument("--graficos", default="graficos")
 
     args = parser.parse_args()
