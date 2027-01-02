@@ -14,7 +14,7 @@
   Requer biblioteca: eFLL (Embedded Fuzzy Logic Library -> #include <Fuzzy.h>)
 
   DICA DE AJUSTE RAPIDO NA PISTA (SO 1 NUMERO!):
-    - Ajuste apenas 'ganhoSaida' (ganho de escala Gu, comeca em 0.55):
+    - Ajuste apenas 'ganhoSaida' (ganho de escala Gu, validado em 0.50):
       * Se tremer/sambar na reta -> diminua (ex: 0.45 ou 0.40)
       * Se abrir demais nas curvas -> aumente (ex: 0.65 ou 0.75)
     - Mantenha velBaseMax/velBaseMin/Kve/Kvd iguais ao PD!
