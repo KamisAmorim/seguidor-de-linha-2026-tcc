@@ -4,8 +4,9 @@
   CONTROLADOR 2: FUZZY-PD MAMDANI 5x5 (eFLL) — TESTE EM PISTA (SEM HC-05)
   ====================================================================
   - Sem Serial / sem Bluetooth HC-05 (economiza ~192 bytes de RAM no Nano!)
-  - Matriz 5x5 (25 regras) com universo de saida estendido (-350..+350)
-    para que o centroide alcance +-255 reais nas curvas fechadas
+  - Matriz 5x5 (25 regras) com universo de saida bruta estendido (-350..+350 ->
+    u_bruta ~+-278); apos aplicar ganhoSaida (Gu = 0.50), a correcao efetiva
+    limita-se a aprox. +-139 PWM.
   - Igualdade experimental 100% preservada com pd_sem_hc05.ino:
     mesmo TS_MS = 10 ms, mesmo calcularErro(), mesma recuperacao 999
     e mesma velocidade base adaptativa.
@@ -98,7 +99,7 @@ FuzzySet *deZ  = new FuzzySet( -5,   0,   0,   5);
 FuzzySet *deP  = new FuzzySet(  0,   6,   6,  12);
 FuzzySet *deMP = new FuzzySet(  6,  12,  18,  18);
 
-// Saida: Correcao [-350 a +350 -> centroide atinge +-255 apos constrain]
+// Saida bruta [-350 a +350 -> centroide bruto ~+-278; com Gu=0.50, efetivo ~+-139 PWM]
 FuzzySet *uMN = new FuzzySet(-350, -350, -255, -160);
 FuzzySet *uN  = new FuzzySet(-200, -110, -110,  -20);
 FuzzySet *uZ  = new FuzzySet( -65,    0,    0,   65);
