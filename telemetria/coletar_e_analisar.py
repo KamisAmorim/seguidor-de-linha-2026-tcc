@@ -425,8 +425,8 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
         # -----------------------------------------------------------------
         # GRAFICO 5: Funcoes de Pertinencia Fuzzy-PD 5x5 (layout 2 + 1)
         # -----------------------------------------------------------------
-        fig = plt.figure(figsize=(11.5, 7.8))
-        gs = fig.add_gridspec(2, 4, hspace=0.44, wspace=0.38)
+        fig = plt.figure(figsize=(8.8, 6.4))
+        gs = fig.add_gridspec(2, 4, hspace=0.52, wspace=0.46)
         ax_e = fig.add_subplot(gs[0, 0:2])
         ax_de = fig.add_subplot(gs[0, 2:4])
         ax_u = fig.add_subplot(gs[1, 1:3])
@@ -437,9 +437,9 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
             (
                 ax_e,
                 "(a) Erro Lateral e[k]",
-                "Erro de Posição e[k] (unid. sensor)",
+                "Erro e[k] (unid. sensor)",
                 (-24, 24),
-                [-24, -18, -12, -6, 0, 6, 12, 18, 24],
+                [-24, -12, 0, 12, 24],
                 [(-24, -24, -18, -10), (-18, -10, -10, 0), (-8, 0, 0, 8), (0, 10, 10, 18), (10, 18, 24, 24)],
                 [-21, -10, 0, 10, 21],
                 [],
@@ -459,7 +459,7 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
                 "(c) Saída de Controle u_bruta[k]",
                 "Correção Bruta u[k] (antes de Gu = 0,50)",
                 (-350, 350),
-                [-350, -255, -160, 0, 160, 255, 350],
+                [-350, -255, 0, 255, 350],
                 [(-350, -350, -255, -160), (-200, -110, -110, -20), (-65, 0, 0, 65), (20, 110, 110, 200), (160, 255, 350, 350)],
                 [-302, -110, 0, 110, 302],
                 [-255, 255],
@@ -469,21 +469,22 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
             for (a, b, c, d), cor, nome in zip(sets_p, cores_mf, nomes_mf):
                 xs = [a, b, c, d]
                 ys = [0.0, 1.0, 1.0, 0.0]
-                ax_p.plot(xs, ys, color=cor, linewidth=2.0)
+                ax_p.plot(xs, ys, color=cor, linewidth=2.3)
                 ax_p.fill(xs, ys, color=cor, alpha=0.16)
-                ax_p.text(lbls_x[nomes_mf.index(nome)], 1.04, nome, color=cor, ha="center", va="bottom", fontsize=9.5, fontweight="bold")
+                ax_p.text(lbls_x[nomes_mf.index(nome)], 1.04, nome, color=cor, ha="center", va="bottom", fontsize=11.5, fontweight="bold")
             for vl in vlines:
-                ax_p.axvline(vl, color="gray", linestyle="--", linewidth=1.1)
-            ax_p.set_title(titulo, fontsize=11, fontweight="bold", pad=8)
-            ax_p.set_xlabel(xlabel, fontsize=9.5)
-            ax_p.set_ylabel("Pertinência μ(x)", fontsize=9.5)
+                ax_p.axvline(vl, color="gray", linestyle="--", linewidth=1.2)
+            ax_p.set_title(titulo, fontsize=12.5, fontweight="bold", pad=8)
+            ax_p.set_xlabel(xlabel, fontsize=11)
+            ax_p.set_ylabel("Pertinência μ(x)", fontsize=11)
             ax_p.set_xlim(xlim)
-            ax_p.set_ylim(0.0, 1.18)
+            ax_p.set_ylim(0.0, 1.22)
             ax_p.set_xticks(xticks)
-            ax_p.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
+            ax_p.set_yticks([0.0, 0.5, 1.0])
+            ax_p.tick_params(axis="both", labelsize=10.5)
             ax_p.grid(True, alpha=0.3)
 
-        fig.suptitle("Funções de Pertinência do Controlador Fuzzy-PD Mamdani 5×5 (eFLL)", fontsize=13, fontweight="bold", y=0.97)
+        fig.suptitle("Funções de Pertinência do Controlador Fuzzy-PD Mamdani 5×5 (eFLL)", fontsize=14, fontweight="bold", y=0.98)
         f5 = os.path.join(pasta_graficos, "05_funcoes_pertinencia_fuzzy.png")
         plt.savefig(f5, dpi=300, bbox_inches="tight")
         plt.close(fig)
