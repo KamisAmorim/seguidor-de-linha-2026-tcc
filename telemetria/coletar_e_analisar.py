@@ -278,8 +278,8 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
             return
 
         os.makedirs(pasta_graficos, exist_ok=True)
-        cor_pd = "#2ca02c"
-        cor_fz = "#d62728"
+        cor_pd = "#1f77b4"
+        cor_fz = "#ff7f0e"
 
         # -----------------------------------------------------------------
         # GRAFICO 1: Series temporais (Erro e Sinal de Controle)
