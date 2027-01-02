@@ -1,6 +1,6 @@
 # 🤖 Seguidor de Linha 2026 — TCC
 
-> 🚧 **Status:** Em fase de coleta experimental oficial (hardware, firmwares PD/Fuzzy 5×5 e telemetria Bluetooth HC-05 validados em pista).
+> ✅ **Status:** Coleta experimental oficial concluída (`n = 5` voltas válidas PD + `n = 5` voltas válidas Fuzzy-PD 5×5 em pista de `7,69 m`, telemetria HC-05 a `100 Hz` e gráficos 300 DPI validados).
 
 <p align="center">
   <img src="midia/robo-visao-geral.jpg" alt="Robô Seguidor de Linha 2026 - Visão Geral" width="600">
@@ -75,8 +75,8 @@ seguidor-de-linha-2026-tcc/
 - [x] Montagem modular do hardware (Nano, TB6612FNG, QTR-8, capacitor `100 µF / 16 V`)
 - [x] Desenvolvimento e sintonia dos controladores PD e Fuzzy-PD Mamdani 5×5 (`eFLL`)
 - [x] Integração e validação em pista da telemetria Bluetooth HC-05 (`115200 bps`, `dt = 10,04 ms`) + script Python
-- [ ] Coleta oficial padronizada (5 voltas válidas PD + 5 voltas válidas Fuzzy com baterias equiparadas)
-- [ ] Geração dos gráficos finais (300 DPI) e finalização do artigo científico do TCC
+- [x] Coleta oficial padronizada (5 voltas válidas PD + 5 voltas válidas Fuzzy-PD em pista de `7,69 m` / faixa `25 mm` com baterias equiparadas `~8,1 V`)
+- [x] Geração dos gráficos finais em `300 DPI` e consolidação do artigo científico do TCC (ABNT NBR 6022)
 
 ---
 
