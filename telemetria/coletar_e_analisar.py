@@ -398,13 +398,19 @@ def analisar_tudo(pasta_dados: str, pasta_graficos: str) -> None:
         z_pd = [[max(-255.0, min(255.0, 5.5 * e + 3.0 * de)) for e in es_grid] for de in des_grid]
         z_fz = [[_avaliar_fuzzy_5x5(e, de, 0.50) for e in es_grid] for de in des_grid]
 
+        from matplotlib.colors import LinearSegmentedColormap
+        cmap_azul_laranja = LinearSegmentedColormap.from_list(
+            "azul_branco_laranja",
+            ["#0b3c6d", "#1f77b4", "#7ec4e6", "#ffffff", "#ffbe7d", "#ff7f0e", "#a84300"],
+        )
+
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.8), sharey=True)
-        im1 = ax1.imshow(z_pd, extent=[-24, 24, -18, 18], origin="lower", aspect="auto", cmap="RdBu_r", vmin=-180, vmax=180)
+        im1 = ax1.imshow(z_pd, extent=[-24, 24, -18, 18], origin="lower", aspect="auto", cmap=cmap_azul_laranja, vmin=-180, vmax=180)
         ax1.set_title("PD Linear (Kp=5,5; Kd=3,0)", fontsize=10.5, fontweight="bold", pad=8)
         ax1.set_xlabel("Erro de Posição e[k]")
         ax1.set_ylabel("Variação do Erro Δe[k]")
 
-        im2 = ax2.imshow(z_fz, extent=[-24, 24, -18, 18], origin="lower", aspect="auto", cmap="RdBu_r", vmin=-180, vmax=180)
+        im2 = ax2.imshow(z_fz, extent=[-24, 24, -18, 18], origin="lower", aspect="auto", cmap=cmap_azul_laranja, vmin=-180, vmax=180)
         ax2.set_title("Fuzzy-PD 5×5 Não Linear (Gu=0,50)", fontsize=10.5, fontweight="bold", pad=8)
         ax2.set_xlabel("Erro de Posição e[k]")
 
